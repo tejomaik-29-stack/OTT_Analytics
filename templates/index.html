@@ -1,0 +1,499 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>OTT Intelligence Dashboard</title>
+
+   <link rel="stylesheet" href="/static/style.css">
+</head>
+
+</p>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="page">
+
+            <header>
+                <div>
+                    <p class="eyebrow">STREAMING INTELLIGENCE</p>
+                    <h1>OTT Analytics Dashboard</h1>
+                    <p>Discover entertainment trends and insights.</p>
+                </div>
+            </header>
+
+            <div class="hero">
+                <p>YOUR ENTERTAINMENT DATA, REIMAGINED</p>
+                <h2>Explore. Compare. Discover.</h2>
+                <p>
+                    Understand the world of streaming platforms
+                    through data.
+                </p>
+                <a href="#movies" class="btn">Explore Movies</a>
+            </div>
+
+
+            <!-- LIVE STATISTICS -->
+            <div class="stats">
+
+                <div class="stat-card">
+                    <p>Total Titles</p>
+                    <h2 id="totalTitles">Loading...</h2>
+                    <small>Netflix records</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>Total Movies</p>
+                    <h2 id="totalMovies">Loading...</h2>
+                    <small>Movies available</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>TV Shows</p>
+                    <h2 id="totalShows">Loading...</h2>
+                    <small>Shows available</small>
+                </div>
+
+                <div class="stat-card">
+                    <p>Release Years</p>
+                    <h2 id="yearRange">Loading...</h2>
+                    <small>Dataset coverage</small>
+                </div>
+
+            </div>
+
+
+            <!-- CONTENT CHART -->
+            <div class="chart-grid">
+
+                <div class="info-card">
+                    <h2>Movies vs TV Shows</h2>
+                    <p>Netflix content distribution</p>
+
+                    <div style="max-width: 450px; margin: auto;">
+                        <canvas id="contentChart"></canvas>
+                    </div>
+
+                    <p id="chartMessage">Loading chart...</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PLATFORM COMPARISON -->
+        <section id="comparison" class="page">
+
+            <h1>Platform Comparison</h1>
+
+            <p class="subtitle">
+                Compare streaming services as their datasets are added.
+            </p>
+
+            
+
+<div class="platform-grid">
+
+    <div class="platform netflix">
+        <h2>NETFLIX</h2>
+        <p id="netflixCount">Loading...</p>
+        <small>Titles available</small>
+    </div>
+
+    <div class="platform prime">
+        <h2>PRIME VIDEO</h2>
+        <p id="primeCount">Loading...</p>
+        <small>Titles available</small>
+    </div>
+
+    <div class="platform hotstar">
+        <h2>JIOHOTSTAR</h2>
+        <p id="hotstarCount">Loading...</p>
+        <small>Titles available</small>
+    </div>
+
+    <div class="platform zee">
+        <h2>ZEE5</h2>
+        <p id="zeeCount">Loading...</p>
+        <small>Titles available</small>
+    </div>
+
+</div>
+
+
+
+        </section>
+
+
+        <!-- CONTENT ANALYSIS -->
+        <section id="content" class="page">
+
+            <h1>Content Analysis</h1>
+
+            <p class="subtitle">
+                Explore movies and TV shows in the Netflix dataset.
+            </p>
+
+            <div class="info-card">
+                <h2>Content Overview</h2>
+                <p>
+                    Analyse the distribution of movies and TV shows,
+                    release years and content ratings.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- GENRE ANALYSIS -->
+        <section id="genres" class="page">
+
+            <h1>Genre Analysis</h1>
+
+            <p class="subtitle">
+                Discover popular content categories.
+            </p>
+
+            <div class="info-card">
+                <h2>Genre Insights</h2>
+                <p>
+                    Analyse dramas, comedies, documentaries,
+                    action movies and other categories using Python.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- COUNTRY ANALYSIS -->
+        <section id="countries" class="page">
+
+            <h1>Country Analysis</h1>
+
+            <p class="subtitle">
+                Explore content production by country.
+            </p>
+
+            <div class="info-card">
+                <h2>Global Content Distribution</h2>
+                <p>+
+                    Compare the countries represented in the
+                    Netflix catalogue.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- MOVIE EXPLORER -->
+        <section id="movies" class="page">
+
+            <h1>🎬 Movie Explorer</h1>
+
+            <p class="subtitle">
+                Browse real movie information from your Netflix dataset.
+            </p>
+
+            <div class="movie-search">
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Search movies or TV shows..."
+    >
+
+    <select id="platformFilter">
+        <option value="all">All Platforms</option>
+        <option value="Netflix">Netflix</option>
+        <option value="Prime Video">Prime Video</option>
+        <option value="ZEE5">ZEE5</option>
+        <option value="JioHotstar">JioHotstar</option>
+    </select>
+
+    <button onclick="searchMovies()">
+        Search
+    </button>
+
+</div>
+            
+
+            <p id="resultCount"></p>
+
+            <div id="movieResults" class="movie-grid">
+                Loading movies...
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<!-- YOUR JAVASCRIPT -->
+<script>
+// LOAD DASHBOARD STATISTICS
+async function loadDashboardStats() {
+    try {
+        const response = await fetch("/api/stats");
+        if (!response.ok) throw new Error("Stats API error");
+
+        const stats = await response.json();
+
+        document.getElementById("totalTitles").textContent =
+            stats.total_titles.toLocaleString();
+
+        document.getElementById("totalMovies").textContent =
+            stats.total_movies.toLocaleString();
+
+        document.getElementById("totalShows").textContent =
+            stats.total_shows.toLocaleString();
+
+        document.getElementById("yearRange").textContent =
+            stats.earliest_year + " - " + stats.latest_year;
+
+    } catch (error) {
+        console.error("Dashboard stats error:", error);
+    }
+}
+
+
+// LOAD FOUR PLATFORM COUNTS
+async function loadPlatformCounts() {
+    try {
+        const response = await fetch("/api/stats");
+        if (!response.ok) throw new Error("Platform API error");
+
+        const stats = await response.json();
+        const platforms = stats.platform_stats;
+
+        document.getElementById("netflixCount").textContent =
+            platforms["Netflix"].total_titles.toLocaleString();
+
+        document.getElementById("primeCount").textContent =
+            platforms["Prime Video"].total_titles.toLocaleString();
+
+        document.getElementById("zeeCount").textContent =
+            platforms["ZEE5"].total_titles.toLocaleString();
+
+        document.getElementById("hotstarCount").textContent =
+            platforms["JioHotstar"].total_titles.toLocaleString();
+
+    } catch (error) {
+        console.error("Platform count error:", error);
+    }
+}
+
+
+// LOAD CONTENT CHART
+// LOAD CONTENT CHART
+async function loadContentChart() {
+
+    const message = document.getElementById("chartMessage");
+
+    try {
+
+        // Check Chart.js
+        if (typeof Chart === "undefined") {
+            throw new Error("Chart.js library not loaded. Check internet connection.");
+        }
+
+        // Fetch statistics
+        const response = await fetch("/api/stats");
+
+        if (!response.ok) {
+            throw new Error("Unable to fetch chart data");
+        }
+
+        const stats = await response.json();
+
+        // Get canvas
+        const canvas = document.getElementById("contentChart");
+
+        if (!canvas) {
+            throw new Error("Chart canvas not found");
+        }
+
+        // Create chart
+        new Chart(canvas, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: ["Movies", "TV Shows"],
+
+                datasets: [{
+                    data: [
+                        stats.total_movies,
+                        stats.total_shows
+                    ],
+
+                    backgroundColor: [
+                        "#a855f7",
+                        "#ec4899"
+                    ],
+
+                    borderColor: [
+                        "#a855f7",
+                        "#ec4899"
+                    ],
+
+                    borderWidth: 2,
+                    hoverOffset: 12
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            color: "#ffffff",
+                            padding: 20
+                        }
+                    },
+
+                    title: {
+                        display: true,
+                        text: "Netflix Content Distribution",
+                        color: "#ffffff",
+                        font: {
+                            size: 18
+                        }
+                    }
+
+                }
+
+            }
+
+        });
+
+        message.textContent = "Chart loaded successfully.";
+
+    }
+
+    catch (error) {
+
+        message.textContent = error.message;
+
+        console.error("Chart error:", error);
+
+    }
+
+}
+
+// MOVIE SEARCH
+async function searchMovies() {
+    const query = document.getElementById("searchInput").value.trim();
+    const platform = document.getElementById("platformFilter").value;
+
+    const container = document.getElementById("movieResults");
+    const count = document.getElementById("resultCount");
+
+    container.textContent = "Searching...";
+    count.textContent = "";
+
+    try {
+        const response = await fetch(
+            "/api/movies?q=" + encodeURIComponent(query) +
+            "&platform=" + encodeURIComponent(platform)
+        );
+
+        if (!response.ok) {
+            throw new Error("Movie API error: " + response.status);
+        }
+
+        const movies = await response.json();
+        container.replaceChildren();
+
+        if (movies.length === 0) {
+            container.textContent = "No matching titles found.";
+            return;
+        }
+
+        count.textContent = movies.length + " results shown";
+
+        movies.forEach(movie => {
+            const card = document.createElement("div");
+            card.className = "movie-card";
+
+            const title = document.createElement("h3");
+            title.textContent = movie.title;
+
+            const details = document.createElement("p");
+            details.textContent =
+                movie.type + " | " +
+                movie.release_year + " | " +
+                movie.rating;
+
+            const duration = document.createElement("p");
+            duration.textContent = "Duration: " + movie.duration;
+
+            const genre = document.createElement("p");
+            genre.textContent = "Genre: " + movie.listed_in;
+
+            const description = document.createElement("p");
+            description.textContent = movie.description;
+
+            const platformName = document.createElement("p");
+            platformName.textContent = "Platform: " + movie.platform;
+
+            card.append(
+                title,
+                details,
+                duration,
+                genre,
+                description,
+                platformName
+            );
+
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = "Unable to load movies.";
+        console.error("Movie search error:", error);
+    }
+}
+
+
+// START AFTER PAGE LOADS
+document.addEventListener("DOMContentLoaded", function() {
+    loadDashboardStats();
+    loadPlatformCounts();
+    loadContentChart();
+    searchMovies();
+
+    document.getElementById("platformFilter")
+        .addEventListener("change", searchMovies);
+
+    document.getElementById("searchInput")
+        .addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                searchMovies();
+            }
+        });
+        
+});
+
+</script>
+
+
+</body>
+
+</html>
